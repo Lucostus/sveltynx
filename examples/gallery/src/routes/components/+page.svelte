@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import { device, theme } from 'sveltynx/device';
 	import {
-		Button, Checkbox, controls, getDrawer, Icon, Progress, ScrollView, Spinner, Switch, Text, View
+		Button, Checkbox, design, getDrawer, Icon, Progress, ScrollView, Spinner, Switch, Text, View
 	} from '@sveltynx/kit/components';
 	import * as compose from '@sveltynx/kit/jetpack-compose';
 	import {
@@ -80,7 +80,7 @@
 	let result = $state('');
 	let volume = $state(0.4);
 	let platformQuery = $state('');
-	const glassy = $derived(compose.available && controls.style === 'glass');
+	const glassy = $derived(compose.available && design.current !== 'material');
 	const floatsTabs = $derived((swiftUI.available || glassy) && !page.data.user);
 
 	function back() {
@@ -271,10 +271,15 @@
 					<ui.Button label="A button on its own" variant="outlined" onPress={() => (result = 'On its own')} />
 					{#if compose.available}
 						<!-- Android drawn after iOS: glass that blurs the page, in place of Material. -->
-						<ui.Switch
-							label="Liquid Glass"
-							value={glassy}
-							onValueChange={(on) => (controls.style = on ? 'glass' : 'native')}
+						<ui.Picker
+							label="Design"
+							options={[
+								{ value: 'material', label: 'Material' },
+								{ value: 'glass', label: 'Glass' },
+								{ value: 'liquid-glass', label: 'Liquid' }
+							]}
+							value={design.current}
+							onValueChange={(android) => design.set({ android: android as 'glass' })}
 						/>
 					{/if}
 				</View>

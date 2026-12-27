@@ -1,8 +1,9 @@
 <script>
-	import { flushSync, untrack } from 'svelte';
+	import { flushSync, getContext, untrack } from 'svelte';
 	import { device } from 'sveltynx/device';
 	import { listChange } from './changes.js';
 	import { Row } from './row.svelte.js';
+	import { TAB } from './tab.js';
 
 	let {
 		items,
@@ -14,6 +15,10 @@
 		class: className = '',
 		style
 	} = $props();
+
+	// Under tabs that float, the last row has to come out from under them.
+	const tab = getContext(TAB);
+	const covers = $derived(tab?.covers ?? 0);
 
 	let rows = $state.raw([]);
 	let change = $state.raw();
@@ -125,7 +130,7 @@
 	}}
 	rows={source}
 	class={className}
-	{style}
+	style={covers ? `${style ?? ''}; padding-bottom: ${covers}px` : style}
 	scroll-orientation="vertical"
 	list-type="single"
 	span-count={1}

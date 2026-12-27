@@ -1,5 +1,6 @@
 <script>
 	import ComposeHost from './ComposeHost.svelte';
+	import GlassSwitch from './GlassSwitch.svelte';
 	import ComposeSwitch from './ComposeSwitch.svelte';
 	import Drawn from '../drawn/Switch.svelte';
 	import HiddenField from './HiddenField.svelte';
@@ -24,6 +25,16 @@
 					modifiers={[tint(behindKnob(colors())), off(disabled), !label && labelsHidden()]}
 				/>
 			</SwiftHost>
+		{:else if whose === 'glass'}
+			<GlassSwitch
+				value={checked}
+				{label}
+				{disabled}
+				onChange={(next) => {
+					checked = next;
+					onchange?.(next);
+				}}
+			/>
 		{:else}
 			<ComposeHost colorOverrides={controlRoles()}>
 				<ComposeSwitch bind:checked {label} enabled={!disabled} onCheckedChange={onchange} />

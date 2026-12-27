@@ -38,6 +38,8 @@ export interface Options {
 	 * default `src/tasks.ts` or `src/tasks.js`, if there is one.
 	 */
 	tasks?: string;
+	/** What draws the controls of `@sveltynx/kit/components` on each platform. */
+	design?: { android?: string; ios?: string };
 	/** What the development server answers at `/__sveltynx/manifest`: the project's name, ports and native packages. */
 	devManifest?: () => unknown;
 }
@@ -63,7 +65,7 @@ export function findTasks(root: string, file: string | undefined): string | unde
 	return undefined;
 }
 
-export function sveltynx({ routes, tasks, devManifest }: Options = {}): RsbuildPlugin {
+export function sveltynx({ routes, tasks, design, devManifest }: Options = {}): RsbuildPlugin {
 	return {
 		name: "sveltynx",
 		async setup(api) {
@@ -191,6 +193,9 @@ export function sveltynx({ routes, tasks, devManifest }: Options = {}): RsbuildP
 						),
 					);
 				}
+				appendPlugins(
+					new rspack.DefinePlugin({ __SVELTYNX_DESIGN__: JSON.stringify(design ?? {}) }),
+				);
 				const provided: Record<string, [string, string]> = {};
 				for (const [name, file] of Object.entries(GLOBALS)) {
 					provided[name] = [resolve(`sveltynx/globals/${file}`), name];

@@ -1,4 +1,5 @@
 <script>
+	import GlassCheckbox from './GlassCheckbox.svelte';
 	import ComposeCheckbox from './ComposeCheckbox.svelte';
 	import ComposeHost from './ComposeHost.svelte';
 	import Drawn from '../drawn/Checkbox.svelte';
@@ -34,6 +35,16 @@
 					/>
 				</SwiftToggle>
 			</SwiftHost>
+		{:else if whose === 'glass'}
+			<GlassCheckbox
+				value={checked}
+				{label}
+				{disabled}
+				onChange={(next) => {
+					checked = next;
+					onchange?.(next);
+				}}
+			/>
 		{:else}
 			<ComposeHost colorOverrides={controlRoles()}>
 				<ComposeCheckbox bind:checked {label} enabled={!disabled} onCheckedChange={onchange} />

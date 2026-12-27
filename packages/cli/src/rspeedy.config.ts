@@ -20,6 +20,7 @@ export default defineConfig(
 			environments: { lynx: {} },
 			plugins: [
 				sveltynx({
+					design: config.design,
 					routes: { server: config.server },
 					// What the development app checks the project against.
 					devManifest: () => devManifest(root, config, runningPorts(root)),

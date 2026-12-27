@@ -1,6 +1,6 @@
 <script>
 	import { device } from 'sveltynx/device';
-	import { isGlass } from './controls.svelte.js';
+	import { isGlass } from './design.svelte.js';
 	import ComposeHost from './ComposeHost.svelte';
 	import SwiftHost from './SwiftHost.svelte';
 	import { enterUi } from './ui-context.js';

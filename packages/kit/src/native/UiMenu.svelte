@@ -11,7 +11,7 @@
 	import { hasWinUI } from './winui-context.js';
 	import DesktopPopUp from './DesktopPopUp.svelte';
 	import { isDesktop } from './desktop.js';
-	import { glass, isGlass } from './controls.svelte.js';
+	import { glass, isGlass } from './design.svelte.js';
 
 	// `items` are its rows: { label, onPress, systemImage, icon, destructive, disabled }. Its children
 	// are what opens it, in place of a button that says `label`.

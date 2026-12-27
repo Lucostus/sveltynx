@@ -26,15 +26,20 @@ class Slider(context: LynxContext) : LynxUI<Slider.Bar>(context), SeekBar.OnSeek
 	private var valueText: String? = null
 	private var isHeld = false
 
+	/** Where the page wants it, which can come before the number of steps does. */
+	private var wanted = 0
+
 	override fun createView(context: Context) = Bar(context).also { it.setOnSeekBarChangeListener(this) }
 
 	@LynxProp(name = "steps", defaultInt = 100)
 	fun setSteps(steps: Int) {
 		mView.max = steps
+		if (!isHeld && mView.progress != wanted) mView.progress = wanted
 	}
 
 	@LynxProp(name = "step", defaultInt = 0)
 	fun setStep(step: Int) {
+		wanted = step
 		// While the finger is on it, it knows better.
 		if (!isHeld && mView.progress != step) mView.progress = step
 	}
@@ -61,6 +66,7 @@ class Slider(context: LynxContext) : LynxUI<Slider.Bar>(context), SeekBar.OnSeek
 
 	override fun onProgressChanged(bar: SeekBar, step: Int, fromUser: Boolean) {
 		// Without a finger it is a key or a screen reader, which moves it once.
+		if (fromUser) wanted = step
 		if (fromUser) tell("moved", step)
 		if (fromUser && !isHeld) tell("settled", step)
 	}

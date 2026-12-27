@@ -10,6 +10,8 @@
 	import ComposeHost from './ComposeHost.svelte';
 	import ComposeIcon from './ComposeIcon.svelte';
 	import ComposeListItem from './ComposeListItem.svelte';
+	import GlassCollapsible from './GlassCollapsible.svelte';
+	import { isGlass } from './design.svelte.js';
 	import SwiftDisclosureGroup from './SwiftDisclosureGroup.svelte';
 	import { inHost } from './compose-context.js';
 	import { fillMaxWidth } from '../jetpack-compose-modifiers.js';
@@ -36,6 +38,8 @@
 	<SwiftDisclosureGroup {label} {isExpanded} onIsExpandedChange={set} {modifiers}>
 		{@render children?.()}
 	</SwiftDisclosureGroup>
+{:else if isGlass()}
+	<GlassCollapsible {label} {isExpanded} onChange={set}>{@render children?.()}</GlassCollapsible>
 {:else if hosted}
 	{@render material()}
 {:else if device.platform === 'android'}

@@ -4,10 +4,13 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PointF
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.RenderEffect
 import android.graphics.RenderNode
@@ -49,6 +52,12 @@ class Blur(context: LynxContext) : UIGroup<AndroidView>(context) {
 		(mView as BlurView).depth = value * mView.resources.displayMetrics.density
 	}
 
+	/** The side at which it blurs in full, `top` or `bottom`. Towards the other it goes away. */
+	@LynxProp(name = "fade")
+	fun setFade(value: String?) {
+		(mView as BlurView).fade = value
+	}
+
 	/** Where on the page a finger lights it up, as `x y` in the pixels of CSS. Nothing when there is none. */
 	@LynxProp(name = "touch")
 	fun setTouch(value: String?) {
@@ -86,14 +95,25 @@ private class BlurView(context: Context, private val corners: () -> FloatArray?)
 			field = value
 			invalidate()
 		}
+	var fade: String? = null
+		set(value) {
+			field = value
+			invalidate()
+		}
 	var fallback = Color.TRANSPARENT
 		set(value) {
 			field = value
 			invalidate()
 		}
 
+	init {
+		// Android passes over what has no background, and that would be a blur without a tint.
+		setWillNotDraw(false)
+	}
+
 	private val lens = if (Build.VERSION.SDK_INT >= 33) Lens() else null
 	private val light = Paint(Paint.ANTI_ALIAS_FLAG)
+	private val ramp = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
 	private val finger = PointF()
 	private var lit = 0f
 	private var lighting: ValueAnimator? = null
@@ -105,6 +125,10 @@ private class BlurView(context: Context, private val corners: () -> FloatArray?)
 	private var smaller = 1f
 	private val here = Matrix()
 	private val there = Matrix()
+	private val place = RectF()
+
+	/** All views with glass somewhere in them. */
+	private val around = HashSet<View>()
 
 	// What is behind may have changed in any frame that is drawn, and nothing tells which.
 	private val onFrame = ViewTreeObserver.OnPreDrawListener {
@@ -123,10 +147,12 @@ private class BlurView(context: Context, private val corners: () -> FloatArray?)
 	override fun onAttachedToWindow() {
 		super.onAttachedToWindow()
 		viewTreeObserver.addOnPreDrawListener(onFrame)
+		all += this
 	}
 
 	override fun onDetachedFromWindow() {
 		viewTreeObserver.removeOnPreDrawListener(onFrame)
+		all -= this
 		if (Build.VERSION.SDK_INT >= 31) node?.discardDisplayList()
 		super.onDetachedFromWindow()
 	}
@@ -167,13 +193,12 @@ private class BlurView(context: Context, private val corners: () -> FloatArray?)
 		node.setPosition(0, 0, ceil(width / smaller).toInt(), ceil(height / smaller).toInt())
 		val spread = radius / smaller
 		val blur = if (radius > 0) RenderEffect.createBlurEffect(spread, spread, Shader.TileMode.CLAMP) else null
-		node.setRenderEffect(
-			if (Build.VERSION.SDK_INT >= 33 && lens != null && depth > 0) {
-				lens.effect(width / smaller, height / smaller, corner() / smaller, edge() / smaller, blur)
-			} else {
-				blur
-			},
-		)
+		val effect = if (Build.VERSION.SDK_INT >= 33 && lens != null && depth > 0) {
+			lens.effect(width / smaller, height / smaller, corner() / smaller, edge() / smaller, blur)
+		} else {
+			blur
+		}
+		node.setRenderEffect(effect)
 		here.reset()
 		transformMatrixToGlobal(here)
 		drawer()?.let { pinned ->
@@ -188,6 +213,11 @@ private class BlurView(context: Context, private val corners: () -> FloatArray?)
 			there.reset()
 			frame.transformMatrixToGlobal(there)
 			here.postConcat(there)
+		}
+		around.clear()
+		for (glass in all) {
+			var view = glass.parent as? View
+			while (view != null && around.add(view)) view = view.parent as? View
 		}
 		val canvas = node.beginRecording()
 		try {
@@ -214,9 +244,53 @@ private class BlurView(context: Context, private val corners: () -> FloatArray?)
 		for (index in parent.drawingOrder()) {
 			val child = parent.getChildAt(index) ?: continue
 			if (child === view) break
-			if (child.visibility == VISIBLE) drawChild.invoke(parent, canvas, child, parent.drawingTime)
+			draw(canvas, parent, child)
 		}
 		canvas.restoreToCount(count)
+	}
+
+	/**
+	 * Draws a child as its parent would, without the glass in it that this view is not over. All glass
+	 * has a drawing of what is behind it, with the glass there, which has one of its own, so with each
+	 * piece on a page there would be twice as much to draw.
+	 */
+	@RequiresApi(31)
+	private fun draw(canvas: Canvas, parent: ViewGroup, child: View) {
+		if (child.visibility != VISIBLE || child is BlurView && !isOver(child)) return
+		if (child is BlurView || child !is ViewGroup || child !in around) {
+			drawChild.invoke(parent, canvas, child, parent.drawingTime)
+			return
+		}
+		if (child.alpha == 0f) return
+		// The view draws itself, as Lynx draws text and pictures without a view of their own there. What
+		// has glass in it comes after that. This way of hiding it tells nobody, so nothing is drawn again.
+		val later = child.drawingOrder().mapNotNull(child::getChildAt)
+			.filter { it.visibility == VISIBLE && (it is BlurView || it in around) }
+		val count = canvas.save()
+		canvas.translate(child.left.toFloat(), child.top.toFloat())
+		canvas.concat(child.matrix)
+		if (parent.clipChildren) canvas.clipRect(0, 0, child.width, child.height)
+		canvas.translate(-child.scrollX.toFloat(), -child.scrollY.toFloat())
+		if (child.alpha < 1) canvas.saveLayerAlpha(null, (child.alpha * 255).toInt())
+		for (view in later) view.setTransitionVisibility(INVISIBLE)
+		try {
+			child.draw(canvas)
+		} finally {
+			for (view in later) view.setTransitionVisibility(VISIBLE)
+		}
+		for (view in later) draw(canvas, child, view)
+		canvas.restoreToCount(count)
+	}
+
+	/** Whether that glass is, at least in part, behind this one. */
+	@RequiresApi(31)
+	private fun isOver(other: View): Boolean {
+		there.reset()
+		other.transformMatrixToGlobal(there)
+		there.postConcat(here)
+		place.set(0f, 0f, other.width.toFloat(), other.height.toFloat())
+		there.mapRect(place)
+		return place.intersects(0f, 0f, width.toFloat(), height.toFloat())
 	}
 
 	/**
@@ -246,8 +320,12 @@ private class BlurView(context: Context, private val corners: () -> FloatArray?)
 			} else {
 				canvas.clipRect(0, 0, width, height)
 			}
+			if (fade != null) canvas.saveLayer(null, null)
+			canvas.save()
 			canvas.scale(smaller, smaller)
 			canvas.drawRenderNode(node)
+			canvas.restore()
+			if (fade != null) fadeOut(canvas)
 			canvas.restoreToCount(count)
 		} else if (Color.alpha(fallback) > 0) {
 			light.shader = null
@@ -256,6 +334,14 @@ private class BlurView(context: Context, private val corners: () -> FloatArray?)
 			corner().let { canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), it, it, light) }
 		}
 		super.draw(canvas)
+	}
+
+	/** Full from the middle on to its side, as what is half there still shows the sharp page through it. */
+	private fun fadeOut(canvas: Canvas) {
+		val far = height.toFloat()
+		val (from, to) = if (fade == "top") far to far * 0.45f else 0f to far * 0.55f
+		ramp.shader = LinearGradient(0f, from, 0f, to, Color.TRANSPARENT, Color.BLACK, Shader.TileMode.CLAMP)
+		canvas.drawRect(0f, 0f, width.toFloat(), far, ramp)
 	}
 
 	/** The light is over the tint, which is the background, and under the children. */
@@ -281,6 +367,9 @@ private class BlurView(context: Context, private val corners: () -> FloatArray?)
 	}
 
 	private companion object {
+		/** Those that are on a screen. */
+		val all = LinkedHashSet<BlurView>()
+
 		/** Part of Android's API, for a parent itself: it draws a child where it is, with its opacity. */
 		val drawChild: Method = ViewGroup::class.java
 			.getDeclaredMethod("drawChild", Canvas::class.java, View::class.java, Long::class.javaPrimitiveType)

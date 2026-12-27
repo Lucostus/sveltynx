@@ -11,13 +11,16 @@
 	import { hasWinUI } from './winui-context.js';
 	import DesktopButton from './DesktopButton.svelte';
 	import { isDesktop } from './desktop.js';
-	import { isGlass } from './controls.svelte.js';
+	import { isGlass } from './design.svelte.js';
+	import { axis } from './ui-context.js';
 	import SwiftText from './SwiftText.svelte';
 	import { colors } from './theme.js';
 	import { buttonStyle, disabled as off, foregroundStyle } from '../swift-ui-modifiers.js';
 
 	let { children, label, variant = 'filled', disabled = false, onPress, modifiers, class: className = '', style = '' } = $props();
 
+	// Glass in a column is as wide as its words. In a row, the row places it.
+	const hug = axis() === 'row' ? '' : 'align-self: flex-start;';
 	const appKitBezel = { filled: 'prominent', outlined: 'push', text: 'borderless' };
 	const swift = { filled: 'borderedProminent', outlined: 'bordered', text: 'borderless' };
 	const material = { filled: ComposeButton, outlined: ComposeOutlinedButton, text: ComposeTextButton };
@@ -41,7 +44,7 @@
 		<SwiftButton {label} {onPress} {children} modifiers={[buttonStyle(swift[variant]), off(disabled), modifiers]} />
 	{/if}
 {:else if isGlass()}
-	<GlassButton {label} {variant} {disabled} {onPress} {children} class={className} {style} />
+	<GlassButton {label} {variant} {disabled} {onPress} {children} class={className} style="{hug} {style}" />
 {:else if device.platform === 'android'}
 	<Material {label} {children} enabled={!disabled} onClick={onPress} />
 {:else if !children && hasAppKit('Button')}

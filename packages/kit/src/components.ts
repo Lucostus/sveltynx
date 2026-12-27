@@ -158,25 +158,30 @@ export interface BlurProps {
  */
 export declare const Blur: Component<BlurProps>;
 
-/** How the controls look. Set it once, in the outermost layout, before the first page. */
-export declare const controls: {
+/** What draws the controls on each platform. `design` in `sveltynx.config.js` takes the same. */
+export interface Designs {
 	/**
-	 * Whether `Button`, `Switch`, `Header` and the others are the platform's own: Material's on Android
-	 * and SwiftUI's on iOS. `false` draws all of them as on the website. A component's own `native`
-	 * prop wins.
+	 * - `material`: Material 3's own controls.
+	 * - `glass`: after iOS, with controls that blur the page behind them and bars that float.
+	 * - `liquid-glass`: the same, and the edge of the glass bends what is behind it, catches light and
+	 *   lights up under the finger, and the page blurs away under the bars. It needs Android 13. Before
+	 *   that it looks like `glass`. It is also more to draw.
+	 * - `drawn`: with CSS, as on the website.
 	 */
-	native: boolean;
-	/**
-	 * How Android looks. `native` is Material 3. `glass` is after iOS: translucent surfaces that blur the
-	 * page behind them, a centered title, round buttons that grow under the finger, menus that grow out
-	 * of their button and a tab bar that floats. It changes `Header`, and `Button`, `NavigationBar`,
-	 * `Menu` and `TabBar` of `@sveltynx/kit/ui`. iOS and the website keep their own look.
-	 */
-	style: "native" | "glass";
-	/** For glass: the color of the page as `#rrggbb`, which the bars fade into. Without it, white or black. */
-	background?: string;
-	/** For glass: the color of what is chosen or prominent, as `#rrggbb`. Without it, iOS's blue. */
-	accent?: string;
+	android: "material" | "glass" | "liquid-glass" | "drawn";
+	/** `system` has SwiftUI's and UIKit's own controls, and `drawn` is as on the website. */
+	ios: "system" | "drawn";
+}
+
+/**
+ * How the controls look. An app chooses it with `design` in `sveltynx.config.js`. This is for one that
+ * lets its user choose, or that shows something else for each.
+ */
+export declare const design: {
+	/** The one in use on this platform. The website's is `drawn`. */
+	readonly current: Designs["android" | "ios"];
+	/** Changes it at once, until the app is closed: `design.set({ android: "liquid-glass" })`. */
+	set(next: Partial<Designs>): void;
 };
 
 /*
@@ -202,7 +207,7 @@ export interface ButtonProps extends ControlProps, Pick<ElementProps, "id" | "ro
 	icon?: Snippet;
 	/** SF Symbol for the iOS button, in the place of `icon`. */
 	systemImage?: string;
-	/** Android has no button of glass, so `glass` is drawn there. */
+	/** Material has no button of glass, so `glass` is drawn there. */
 	variant?: "default" | "secondary" | "destructive" | "outline" | "ghost" | "glass";
 	size?: "default" | "sm" | "lg" | "icon";
 	/** `submit` sends the form it is in. It is drawn, as the platform's button cannot do that. */

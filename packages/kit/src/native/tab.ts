@@ -2,6 +2,8 @@
 export const TAB = Symbol.for("sveltynx:tab");
 /** The context with the entry of the screen that something is on. */
 export const SCREEN = Symbol.for("sveltynx:screen");
+/** The context that says that something is in a `ScrollView`. */
+export const SCROLL = Symbol.for("sveltynx:scroll");
 
 interface BarItem {
 	href: string;

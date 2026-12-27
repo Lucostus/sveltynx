@@ -2,6 +2,7 @@
 	import ComposeHost from './ComposeHost.svelte';
 	import ComposeNavigationBar from './ComposeNavigationBar.svelte';
 	import ComposeNavigationRail from './ComposeNavigationRail.svelte';
+	import GlassTabBar from './GlassTabBar.svelte';
 	import Drawn from '../drawn/TabBar.svelte';
 	import SwiftTabBar from './SwiftTabBar.svelte';
 	import TabHost from './TabHost.svelte';
@@ -34,6 +35,7 @@
 	{items}
 	{children}
 	side
+	floats={whose === 'glass'}
 	system={whose === 'ios'
 		? {
 				items: barItems(items.map((item) => ({ ...item, iconPath: iconPath(item) }))),
@@ -56,7 +58,13 @@
 				unselectedColor={c['muted-foreground']}
 				class={className}
 			/>
-		{:else if whose === 'android' && hasIcons && rail}
+		{:else if whose === 'glass' && !rail}
+			<GlassTabBar
+				items={items.map((item) => ({ ...item, iconPath: iconPath(item) }))}
+				{active}
+				onSelect={(href) => open?.(undefined, href)}
+			/>
+		{:else if (whose === 'android' || whose === 'glass') && hasIcons && rail}
 			<view class="sveltynx-tabrail {className}">
 				<ComposeHost colorOverrides={roles} style="width: 80px">
 					<ComposeNavigationRail

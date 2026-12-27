@@ -126,19 +126,28 @@ On Android, `Header`, `Button`, `Switch`, `Checkbox`, `Segments`, `Select`, `Tab
 | `Progress` | LinearProgressIndicator | Linear ProgressView |
 | `Spinner` | CircularProgressIndicator | Circular ProgressView |
 
-A button that is a link or sends a form is drawn with CSS on the phone too. So is the glass variant on Android.
+A button that is a link or sends a form is drawn with CSS on the phone too. So is the `glass` variant in Android's Material design.
 
-To draw one yourself, give it `native={false}`. To draw all of them, as an app with its own look would, set it once in the outermost layout:
+### Choose a design
 
-```svelte title="src/routes/+layout.svelte"
-<script lang="ts">
-	import { controls } from '@sveltynx/kit/components';
+`design` in `sveltynx.config.js` says what draws them on each platform:
 
-	controls.native = false;
-</script>
+```js title="sveltynx.config.js"
+export default defineConfig({
+	// …
+	design: { android: 'liquid-glass', ios: 'system' },
+});
 ```
 
-A component's own `native` prop wins over `controls.native`.
+| `design` | On | What draws the controls |
+| -------- | -- | ----------------------- |
+| `material` | Android, the default | Material 3 |
+| `glass` | Android | Glass after iOS that blurs the page, with bars that float |
+| `liquid-glass` | Android 13 and later | The same, and the glass bends and catches light. [What it looks like and needs](/components/universal/#glass-on-android) |
+| `system` | iOS, the default | SwiftUI and UIKit |
+| `drawn` | Both | CSS, as on the website, for an app with a look of its own |
+
+To draw only one with CSS, give it `native={false}`.
 
 For Material as Android has it, in the phone's own colors (Material You) or made from one `seedColor`, use [`@sveltynx/kit/jetpack-compose`](/components/jetpack-compose/) directly. For the iOS system appearance and tint, use [`@sveltynx/kit/swift-ui`](/components/swift-ui/) directly.
 

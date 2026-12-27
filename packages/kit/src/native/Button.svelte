@@ -6,6 +6,7 @@
 	import ComposeOutlinedButton from './ComposeOutlinedButton.svelte';
 	import ComposeText from './ComposeText.svelte';
 	import ComposeTextButton from './ComposeTextButton.svelte';
+	import GlassButton from './GlassButton.svelte';
 	import Drawn from '../drawn/Button.svelte';
 	import SwiftButton from './SwiftButton.svelte';
 	import SwiftHost from './SwiftHost.svelte';
@@ -87,13 +88,16 @@
 	);
 	// The system's button cannot show a view of the page in it, so an `icon` is drawn here, unless iOS has
 	// a `systemImage` for it. A button with a name is a part of what its form sends, so that one stays a
-	// `<button>` of the page. Android has no button of glass.
+	// `<button>` of the page. Material has no button of glass.
 	const whose = $derived.by(() => {
 		if (type === 'submit' && rest.name) return undefined;
 		const found = system(native);
+		if (found === 'glass') return found;
 		if (found === 'ios') return !icon || systemImage ? found : undefined;
 		return look.Material && !icon ? found : undefined;
 	});
+
+	const ofGlass = { default: 'filled', destructive: 'destructive', ghost: 'text' };
 
 	/** Those that `controls.css` gives the drawn one. */
 	const heights = { default: 48, sm: 40, lg: 56, icon: 48 };
@@ -152,6 +156,19 @@
 			{#if children}<ComposeText>{@render children()}</ComposeText>{/if}
 		</look.Material>
 	</ComposeHost>
+{:else if whose === 'glass'}
+	<view bind:this={host} class={className} style="display: flex; flex-direction: column">
+		<GlassButton
+			{children}
+			{icon}
+			{label}
+			variant={ofGlass[variant] ?? 'outlined'}
+			height={heights[size]}
+			square={size === 'icon'}
+			{disabled}
+			onPress={tap}
+		/>
+	</view>
 {:else}
 	<Drawn {children} {icon} {variant} {size} {type} {href} {disabled} {ontap} class={className} {...rest} />
 {/if}

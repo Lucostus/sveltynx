@@ -39,7 +39,12 @@ afterEach(async () => {
 async function render(source: string) {
 	folder = await mkdtemp(path.join(import.meta.dir, ".tmp-"));
 	const write = async (name: string, code: string) =>
-		Bun.write(path.join(folder, name), code.replaceAll("./changes.js", `${native}/changes.ts`));
+		Bun.write(
+			path.join(folder, name),
+			code
+				.replaceAll("./changes.js", `${native}/changes.ts`)
+				.replaceAll("./tab.js", `${native}/tab.ts`),
+		);
 	const component = async (name: string, code: string) => {
 		const experimental = { customRenderer: `${core}/src/renderer.ts` };
 		const { js } = compile(code, { filename: `${name}.svelte`, experimental });

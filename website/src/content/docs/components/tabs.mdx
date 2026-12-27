@@ -26,7 +26,7 @@ import { Tabs } from '@sveltynx/kit/components';
 | `children` | `Snippet` | required | The screens |
 | `icon` | `Snippet<[item: Item, active: boolean]>` |  | Draws a tab's icon on the website, and on the phone when the bar is drawn. The system's bars draw lines on a 24 by 24 grid themselves: put them in the item, as `icon` or `iconPath` |
 | `class` | `string` |  | Added to the tab bar |
-| `native` | `boolean` | `controls.native` | `false` draws the bar with CSS on the phone too. So does an item without lines for its icon, on Android |
+| `native` | `boolean` | `true` | `false` draws the bar with CSS on the phone too. So does an item without lines for its icon, on Android |
 
 To draw your own bar, use `TabHost` from `@sveltynx/kit/components`. It takes `items`, `children` and a `bar` snippet that gets `{ items, active, open }`.
 

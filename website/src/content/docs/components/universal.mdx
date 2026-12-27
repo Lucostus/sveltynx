@@ -50,34 +50,63 @@ For a page, use the one from [`@sveltynx/kit/components`](/components/sveltynx-a
 - `NavigationBar` is the system's bar on iOS, Material's top app bar on Android and a header on the website. `transparent` lets it float over a map or a photo. [`Header`](/components/header/) is this bar in your theme's colors, and what a page uses.
 - `TabBar` takes `items` (`{ href, label, systemImage, iconPath }`), the `active` one and `onSelect`. It is the system's tab bar on iOS and Material's navigation bar on Android.
 
-## Liquid Glass on Android
+## Glass on Android
 
-By default Android gets Material 3. Set `controls.style` to `glass` and the same components are drawn after iOS in place of it:
+By default Android gets Material 3. With one line, an app looks after iOS there instead:
 
-```js
-import { controls } from '@sveltynx/kit/components';
-
-controls.style = 'glass';
-controls.background = '#f8f9ff'; // the color of your page, which the bars fade into
+```js title="sveltynx.config.js"
+export default defineConfig({
+	// …
+	design: { android: 'liquid-glass' }, // or 'glass'
+});
 ```
 
-- `NavigationBar` has its title in the middle and round buttons of glass. It stays in place while the page scrolls under it and fades out. An item with a `menu` opens it as a sheet of glass that grows out of the button.
-- `TabBar` is a capsule of glass that floats over the page, which fades out under it. Leave room for it at the end of the page, as for a floating tab bar on iOS.
-- `Button` is glass that grows under the finger: tinted for `filled`, clear for `outlined`. `Menu` opens the same sheet of glass.
-- Glass moves like something soft. A button lights up and grows under the finger and springs back. The menu grows out of its button and goes back into it, and its items come in one after another. In the tab bar one drop slides to the chosen tab, stretching on its way. The thumb of `Switch` widens while it is held.
-- `Host`, `Row`, `Column`, `Spacer`, `Text`, `Switch`, `Checkbox` and `TextInput` are drawn by the page, in iOS's shapes. The pickers, the slider and the bottom sheet stay Material's.
+| | `glass` | `liquid-glass` |
+| --- | --- | --- |
+| A piece of glass | Blurs what is behind it, with a plain line around it | Bends what is behind it along the edge, catches light there and lights up under the finger |
+| Under the bars | The page fades into your background color | The page blurs away too, more towards the edge of the screen |
+| Needs | Android 12 to blur. Before that the tint is stronger, so that text stays readable | Android 13. Before that it is `glass` |
+| Work for the phone | Less | More. Try it on a cheap phone before you choose it |
 
-What a phone can show depends on its Android:
+It changes all of `@sveltynx/kit/components` and `@sveltynx/kit/ui`, and you change nothing in your pages:
 
-| Android | Glass |
-| --- | --- |
-| 13 and later | Blurs what is behind it, bends it along the edge, has a line of light around it and lights up where the finger is |
-| 12 | Blurs what is behind it, with a plain line around it |
-| 11 and earlier | A stronger tint, so that text stays readable, with a plain line around it |
+- `Header` and `ui.NavigationBar` have the title in the middle and round buttons. The page goes under them.
+- `Tabs` and `ui.TabBar` are a capsule that floats over the page, in which one drop slides to the chosen tab.
+- `Button`, `Switch`, `Checkbox`, `Segments`, `Select` and `Slider` have iOS's shapes, and grow or stretch under the finger.
+- `ui.Menu`, `ui.Picker` and `Select` open a sheet of glass that grows out of what was tapped.
+- `ui.BottomSheet` floats with a space around it, and follows the finger to close.
+- `Progress` and `Spinner` have no glass, as on iOS. The page draws them in your colors, in place of Material's.
 
-For glass of your own, give [`Glass`](/components/glass/) or `Blur` a `lens`. Each piece of glass is drawn again in every frame in which the page moves, so keep it to a few floating controls, and not on the rows of a list.
+The colors are those of `src/theme.json`, for light and for dark.
 
-Set the style once, before the first page: iOS and the website keep their own look, whatever it is set to.
+These stay Material's: what you take from [`@sveltynx/kit/jetpack-compose`](/components/jetpack-compose/) yourself, the pickers for a day and a time, and the rail that `Tabs` becomes in a wide window. A component you copied with `sveltynx add` keeps the look it has in your app.
+
+### Room for the floating bar
+
+`ScrollView` and `List` end above the floating bar by themselves, so their last row can be read. For something of your own at the bottom of a page, `--safe-bottom` has the height of the bar in it too:
+
+```svelte
+<View class="absolute inset-x-4" style="bottom: var(--safe-bottom)">…</View>
+```
+
+### Let the user choose
+
+`design` has the one in use, and changes it while the app runs:
+
+```svelte
+<script lang="ts">
+	import { Button, design } from '@sveltynx/kit/components';
+</script>
+
+<Button onclick={() => design.set({ android: 'glass' })}>Less glass</Button>
+<p>Now: {design.current}</p>
+```
+
+The app does not remember it. Keep the choice where you keep other settings, and set it in the outermost layout.
+
+### Glass of your own
+
+Give [`Glass`](/components/glass/) or `Blur` a `lens`. Each piece of glass is drawn again in every frame in which the page moves, so use it for a few things that float, and not on the rows of a list.
 
 ## The page's own elements
 

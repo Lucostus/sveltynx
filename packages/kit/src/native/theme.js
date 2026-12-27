@@ -1,6 +1,6 @@
 import tokens from "@sveltynx/kit/theme";
 import { device, theme } from "sveltynx/device";
-import { controls } from "./controls.svelte.js";
+import { design, isGlass } from "./design.svelte.js";
 
 /** The colors of the app's `src/theme.json`, light or dark. The build puts that file here. */
 export const colors = () => tokens[theme.current];
@@ -19,12 +19,13 @@ export function controlRoles(c = colors()) {
 }
 
 /**
- * Whose control to show: `ios` or `android` for the system's own, or nothing for the one drawn in
- * `../drawn`. `native` is the component's prop, which wins over `controls.native`.
+ * Whose control to show: `ios` or `android` for the system's own, `glass` for Android's of glass, or
+ * nothing for the one drawn in `../drawn`. `native` is the component's prop, which wins over a `design`
+ * that is `drawn`.
  */
 export function system(native) {
 	const { platform } = device;
-	return (native ?? controls.native) && (platform === "ios" || platform === "android")
-		? platform
-		: undefined;
+	if (platform !== "ios" && platform !== "android") return undefined;
+	if (!(native ?? design.current !== "drawn")) return undefined;
+	return isGlass() ? "glass" : platform;
 }

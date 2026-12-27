@@ -49,7 +49,10 @@ async function component(name: string, code: string) {
 	const { js } = compile(code, { filename: `${name}.svelte`, experimental });
 	await Bun.write(
 		path.join(folder, `${name}.js`),
-		js.code.replaceAll("List.svelte", "List.js").replaceAll("./changes.js", `${native}/changes.ts`),
+		js.code
+			.replaceAll("List.svelte", "List.js")
+			.replaceAll("./changes.js", `${native}/changes.ts`)
+			.replaceAll("./tab.js", `${native}/tab.ts`),
 	);
 }
 

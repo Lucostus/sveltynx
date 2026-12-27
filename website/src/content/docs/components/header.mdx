@@ -28,7 +28,7 @@ import { Header } from '@sveltynx/kit/components';
 | `large` | `boolean` | `false` | A larger title, on a line of its own |
 | `transparent` | `boolean` | `false` | The bar floats over the top of the page and takes no room. Only its buttons show |
 | `tint` | `string` | the text's color | The color of the buttons, on iOS |
-| `native` | `boolean` | `controls.native` | `false` draws the bar with HTML and CSS on the phone too |
+| `native` | `boolean` | `true` | `false` draws the bar with HTML and CSS on the phone too |
 | `start` | `Snippet` |  | Your own elements before the title. The bar is then drawn, not the system's |
 | `actions` | `Snippet` |  | Your own elements at the end. The bar is then drawn, not the system's |
 | `class` | `string` | `""` | Added to its classes. The bar of iOS has none |
@@ -57,7 +57,7 @@ With `transparent` the page goes up to the top edge and only the buttons show, e
 
 ## Your own look
 
-The system's bar takes only a title and buttons. For something else, such as a picture in the bar, give it a `start` or `actions` snippet, or `native={false}`. The bar is then drawn with CSS. To draw all controls this way, set [`controls.native = false`](/guides/theming/#native-controls) once.
+The system's bar takes only a title and buttons. For something else, such as a picture in the bar, give it a `start` or `actions` snippet, or `native={false}`. The bar is then drawn with CSS. To draw all controls this way, set [`design`](/guides/theming/#choose-a-design) to `drawn` in `sveltynx.config.js`.
 
 Where the bar is drawn, on the website too, these variables change its title:
 

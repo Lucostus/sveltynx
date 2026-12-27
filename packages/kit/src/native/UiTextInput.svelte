@@ -1,6 +1,6 @@
 <script>
 	import { device } from 'sveltynx/device';
-	import { isGlass } from './controls.svelte.js';
+	import { glass, isGlass } from './design.svelte.js';
 	import ComposeTextField from './ComposeOutlinedTextField.svelte';
 	import { fillMaxWidth } from '../jetpack-compose-modifiers.js';
 	import SwiftTextField from './SwiftTextField.svelte';
@@ -35,7 +35,7 @@
 		{placeholder}
 		aria-label={ariaLabel}
 		class={className}
-		style="height: 48px; font-size: 16px; {style}"
+		style="height: 48px; font-size: 16px; {isGlass() ? `align-self: stretch; padding: 0 16px; border-radius: 24px; background-color: ${glass().chosen}; color: ${glass().text};` : ''} {style}"
 		oninput={(event) => set(event.detail?.value ?? event.currentTarget.value)}
 		onconfirm={() => onSubmitEditing?.(value)}
 	/>

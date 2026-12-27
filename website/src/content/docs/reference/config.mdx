@@ -31,6 +31,7 @@ export default defineConfig({
 | `icon` | `string` | none | A path to a square PNG of at least 432 pixels, from the app's folder. Android cuts off its outer third. iOS uses the whole picture, with rounded corners, on `iconBackground`. Every size and look comes from it: see [The home screen](/guides/home-screen/#the-apps-icon) |
 | `iconBackground` | `string` | `"#ffffff"` | The color behind the icon |
 | `splash` | `{ background?: string; darkBackground?: string }` | `"#ffffff"` and `"#000000"` | The screen while the app starts. It shows the icon on these colors, for light and for dark |
+| `design` | `{ android?: "material" \| "glass" \| "liquid-glass" \| "drawn"; ios?: "system" \| "drawn" }` | `"material"` and `"system"` | What draws the controls of `@sveltynx/kit/components`. See [Choose a design](/guides/theming/#choose-a-design) |
 | `quickActions` | `{ actions?: Action[]; icons?: Record<string, string \| { foregroundImage: string; backgroundColor?: string }> }` | none | The menu of the app's icon from the install, and its pictures, for [`@sveltynx/quick-actions`](/guides/home-screen/#quick-actions). The website's manifest lists the actions with an `href` |
 | `alternateAppIcons` | `{ name: string; ios?: string \| { light?; dark?; tinted? }; android?: { foregroundImage?; backgroundColor?; backgroundImage?; monochromeImage? } }[]` | none | Icons that the user chooses, with [`@sveltynx/alternate-app-icons`](/guides/home-screen/#icons-that-the-user-chooses) |
 | `updates` | `boolean \| { runtimeVersion?: string }` | `false` | Installed apps take new versions of the pages from the website. See [Updates](/guides/updates/) |
@@ -55,6 +56,7 @@ The command stops with a message when:
 - the Firebase project in `googleServicesFile` has no Android app with this `id`;
 - `runtimeVersion` has something else than letters, digits, `.`, `_` and `-`;
 - `playStoreUrl` or `appStoreUrl` is not an address;
+- `design` names one that the platform does not have;
 - a kind in `sharing.android` is not a mime type, such as `image/*`;
 - a color is not six hexadecimal digits after a `#`, such as `#ff3e00`.
 

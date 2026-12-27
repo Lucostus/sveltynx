@@ -1,6 +1,8 @@
 <script>
 	import { device } from 'sveltynx/device';
 	import ComposeSlider from './ComposeSlider.svelte';
+	import GlassSlider from './GlassSlider.svelte';
+	import { isGlass } from './design.svelte.js';
 	import SwiftSlider from './SwiftSlider.svelte';
 	import AppKitSlider from './AppKitSlider.svelte';
 	import { hasAppKit } from './appkit-context.js';
@@ -28,6 +30,8 @@
 	<WinUISlider {value} {min} {max} step={step ?? 0} {disabled} onChange={set} />
 {:else if isDesktop()}
 	<DesktopSlider {value} {min} {max} step={step ?? 0} {disabled} onChange={set} />
+{:else if isGlass()}
+	<GlassSlider {value} {min} {max} {step} {disabled} onChange={set} />
 {:else if device.platform === 'android'}
 	<ComposeSlider {value} {min} {max} {steps} enabled={!disabled} onValueChange={set} />
 {/if}

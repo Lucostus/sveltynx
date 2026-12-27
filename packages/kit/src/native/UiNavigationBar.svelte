@@ -12,7 +12,7 @@
 	import Icon from './Icon.svelte';
 	import AppKitToolbar from './AppKitToolbar.svelte';
 	import { hasAppKit } from './appkit-context.js';
-	import { isGlass } from './controls.svelte.js';
+	import { isGlass } from './design.svelte.js';
 	import { SCREEN, TAB } from './tab.js';
 
 	// `items` are the buttons on the right: { label, systemImage, icon, onPress, menu }. `systemImage`
@@ -89,7 +89,7 @@
 		<view style="height: {height}px; margin-top: var(--safe-top); flex-shrink: 0"></view>
 	{/if}
 {:else if isGlass()}
-	<GlassNavigationBar {title} {onBack} {items} {leadingItems} class={className} />
+	<GlassNavigationBar {title} {onBack} {items} {leadingItems} {transparent} class={className} />
 {:else if device.platform === 'android'}
 	<!-- Material's own bar. `icon` is the path of each button, and `onPress` its `onClick`. -->
 	<ComposeHost style="margin-top: var(--safe-top); {transparent ? FLOATS : ''}" class={className}>

@@ -3,6 +3,9 @@
 	import ComposeExposedDropdownMenuBox from './ComposeExposedDropdownMenuBox.svelte';
 	import ComposeSegmentedButton from './ComposeSegmentedButton.svelte';
 	import ComposeSingleChoiceSegmentedButtonRow from './ComposeSingleChoiceSegmentedButtonRow.svelte';
+	import GlassSegments from './GlassSegments.svelte';
+	import GlassSelect from './GlassSelect.svelte';
+	import { isGlass } from './design.svelte.js';
 	import SwiftPicker from './SwiftPicker.svelte';
 	import AppKitPopUpButton from './AppKitPopUpButton.svelte';
 	import AppKitSegmentedControl from './AppKitSegmentedControl.svelte';
@@ -39,6 +42,10 @@
 	<DesktopPopUp {options} {value} {label} {disabled} onChange={set} />
 {:else if isDesktop()}
 	<DesktopSegmented {options} {value} {label} {disabled} onChange={set} />
+{:else if isGlass() && variant === 'menu'}
+	<GlassSelect {options} {value} {label} {disabled} onChange={set} />
+{:else if isGlass()}
+	<GlassSegments {options} {value} {label} {disabled} onChange={set} />
 {:else if device.platform === 'android'}
 	{#if variant === 'menu'}
 		<ComposeExposedDropdownMenuBox {options} {label} {value} enabled={!disabled} onValueChange={set} />

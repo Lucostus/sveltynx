@@ -1,6 +1,6 @@
 <script>
 	import { device } from 'sveltynx/device';
-	import { isGlass } from './controls.svelte.js';
+	import { isGlass } from './design.svelte.js';
 	import ComposeSpacer from './ComposeSpacer.svelte';
 	import { height, weight, width } from '../jetpack-compose-modifiers.js';
 	import Spacer from './SwiftSpacer.svelte';

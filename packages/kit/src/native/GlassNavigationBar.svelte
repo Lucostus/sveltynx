@@ -2,27 +2,32 @@
 	import GlassPopup from './GlassPopup.svelte';
 	import GlassPressable from './GlassPressable.svelte';
 	import Icon from './Icon.svelte';
-	import { glass } from './controls.svelte.js';
+	import { device } from 'sveltynx/device';
+	import GlassEdge from './GlassEdge.svelte';
+	import { glass } from './design.svelte.js';
 
 	// iOS's bar, drawn here: the title in the middle, round buttons of glass, and the page fading
 	// out behind them as it scrolls under.
-	let { title = '', onBack, items = [], leadingItems = [], class: className = '' } = $props();
+	let { title = '', onBack, items = [], leadingItems = [], transparent = false, class: className = '' } = $props();
 	const look = $derived(glass());
 	const back = 'M15 5l-7 7 7 7';
 	let open = $state();
 
 	function press(item, event) {
 		if (item.menu) open = { items: item.menu, at: { x: event.detail?.x ?? 400, y: event.detail?.y ?? 80 } };
-		else item.onPress?.();
+		else item.onPress?.(event);
 	}
 </script>
 
-<!-- The page starts under the bar, and scrolls behind it. -->
-<view style="height: 52px; margin-top: var(--safe-top); flex-shrink: 0"></view>
+{#if !transparent}
+	<!-- The page starts under the bar, and scrolls behind it. -->
+	<view style="height: 52px; margin-top: var(--safe-top); flex-shrink: 0"></view>
+{/if}
 <view
 	class={className}
-	style="position: fixed; top: 0; left: 0; right: 0; z-index: 40; padding-top: var(--safe-top); padding-bottom: 30px; background-image: linear-gradient(to bottom, {look.page(0.98)} 0%, {look.page(0.94)} 60%, {look.page(0)} 100%)"
+	style="position: fixed; top: 0; left: 0; right: 0; z-index: 40; padding-top: var(--safe-top); {transparent ? '' : 'padding-bottom: 30px'}"
 >
+	{#if !transparent}<GlassEdge side="top" height={device.safeArea.top + 82} />{/if}
 	<view style="height: 52px; padding: 0 16px; display: flex; flex-direction: row; align-items: center">
 		<view style="flex: 1; display: flex; flex-direction: row; align-items: center; gap: 10px">
 			{#if onBack}{@render round({ label: 'Back', icon: back, onPress: onBack })}{/if}

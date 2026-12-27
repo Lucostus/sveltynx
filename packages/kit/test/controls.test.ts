@@ -52,7 +52,7 @@ test("a control that was copied into an app before still finds what it imports",
 		const components = read(`src/${side}/components.js`);
 		for (const name of ["Blur", "Icon", "TabHost", "BackHandler"])
 			expect(components).toContain(`as ${name} }`);
-		expect(components).toContain("controls");
+		expect(components).toContain("design");
 	}
 	expect(read("src/ui.ts")).toContain("type BarItem, NavigationBar, Picker");
 });

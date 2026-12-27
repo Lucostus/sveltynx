@@ -1,6 +1,6 @@
 <script>
 	import { device } from 'sveltynx/device';
-	import { isGlass } from './controls.svelte.js';
+	import { glass, isGlass } from './design.svelte.js';
 	import ComposeText from './ComposeText.svelte';
 	import SwiftText from './SwiftText.svelte';
 	import { font, foregroundStyle, lineLimit, multilineTextAlignment } from '../swift-ui-modifiers.js';
@@ -47,5 +47,5 @@
 		maxLines={numberOfLines}
 	>{@render children?.()}</ComposeText>
 {:else}
-	<text class={className} style="{textStyle.color ? `color: ${textStyle.color};` : ''} {css}; {style}">{@render children?.()}</text>
+	<text class={className} style="{textStyle.color || isGlass() ? `color: ${textStyle.color ?? glass().text};` : ''} {css}; {style}">{@render children?.()}</text>
 {/if}

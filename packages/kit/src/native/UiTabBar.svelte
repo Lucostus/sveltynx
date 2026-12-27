@@ -1,4 +1,5 @@
 <script>
+	import { getContext } from 'svelte';
 	import { device } from 'sveltynx/device';
 	import ComposeNavigationBar from './ComposeNavigationBar.svelte';
 	import GlassTabBar from './GlassTabBar.svelte';
@@ -6,10 +7,14 @@
 	import AppKitToolbarTabs from './AppKitToolbarTabs.svelte';
 	import { hasAppKit } from './appkit-context.js';
 	import { useMaterialColors } from './compose-colors.svelte.js';
-	import { isGlass } from './controls.svelte.js';
+	import { TAB } from './tab.js';
+	import { isGlass } from './design.svelte.js';
 
 	// `items` are the tabs: { href, label, systemImage, iconPath }. `active` is the `href` of the open one.
 	let { items = [], active, onSelect, floating = false } = $props();
+	// On a page in tabs that float too, it goes above those.
+	const tab = getContext(TAB);
+	const above = $derived(tab?.covers ? tab.covers - device.safeArea.bottom : 0);
 	const colors = device.platform === 'android' ? useMaterialColors() : undefined;
 </script>
 
@@ -23,7 +28,7 @@
 {:else if device.platform === 'android'}
 	<!-- It stays, so that it is ready when the keyboard goes. `TabHost` hides it together with its own. -->
 	<view
-		style="{isGlass() ? 'position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;' : ''} {device.keyboard ? 'height: 0; overflow: hidden; visibility: hidden' : ''}"
+		style="{isGlass() ? `position: absolute; left: 0; right: 0; bottom: ${above}px; z-index: 30;` : ''} {device.keyboard ? 'height: 0; overflow: hidden; visibility: hidden' : ''}"
 	>
 		{#if isGlass()}
 			<GlassTabBar {items} {active} {onSelect} />

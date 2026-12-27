@@ -83,6 +83,11 @@ internal class Pinned(val ui: LynxUI<*>, private val screen: Screen, private val
 		val frames = frames
 		frames.firstOrNull()?.let { ui.view.placeOn(it, page) }?.let { place = it }
 		val stands = screen.view.isShown && frames.none { it.isMoving || it.isHeld }
+		if (isHidden && !stands && ui.view.visibility == View.VISIBLE) {
+			// Lynx showed it again, as it does with all that is fixed when another one comes.
+			wasVisible = true
+			ui.view.visibility = View.INVISIBLE
+		}
 		if (stands != isHidden) return
 		isHidden = !stands
 		if (isHidden) {

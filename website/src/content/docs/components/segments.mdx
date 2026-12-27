@@ -24,5 +24,5 @@ import { Segments } from '@sveltynx/kit/components';
 | `items` | `readonly { value: Value; label: string }[]` | required | The choices. `Value` is a string type, so the editor knows what `value` can be |
 | `value` | `Value` |  | The chosen `value`. Use `bind:value` |
 | `onchange` | `(value: Value) => void` |  | Called after a tap, with the new value |
-| `native` | `boolean` | `controls.native` | `false` draws them with CSS on the phone too. See [Theming](/guides/theming/#native-controls) |
+| `native` | `boolean` | `true` | `false` draws them with CSS on the phone too. See [Theming](/guides/theming/#native-controls) |
 | `class` | `string` | `""` | Added to its classes |

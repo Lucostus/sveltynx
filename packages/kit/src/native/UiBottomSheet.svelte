@@ -3,6 +3,8 @@
 	import AppKitSheet from './AppKitSheet.svelte';
 	import { available as appKit } from './appkit-context.js';
 	import ComposeModalBottomSheet from './ComposeModalBottomSheet.svelte';
+	import GlassSheet from './GlassSheet.svelte';
+	import { isGlass } from './design.svelte.js';
 	import SwiftBottomSheet from './SwiftBottomSheet.svelte';
 
 	// What is in it are views of this set, such as a `Column` of `Text` and `Button`.
@@ -13,6 +15,17 @@
 	<SwiftBottomSheet bind:isPresented {onDismiss} {detents} showDragIndicator {modifiers}>
 		{@render children?.()}
 	</SwiftBottomSheet>
+{:else if isGlass()}
+	{#if isPresented}
+		<GlassSheet
+			onClose={() => {
+				isPresented = false;
+				onDismiss?.();
+			}}
+		>
+			{@render children?.()}
+		</GlassSheet>
+	{/if}
 {:else if device.platform === 'android'}
 	<ComposeModalBottomSheet
 		bind:visible={isPresented}

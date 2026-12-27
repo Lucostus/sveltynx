@@ -13,6 +13,11 @@ const SCANNERS = {
 	macos: ["apple", false],
 } as const;
 
+const DESIGNS = {
+	android: ["material", "glass", "liquid-glass", "drawn"],
+	ios: ["system", "drawn"],
+} as const;
+
 export type ShareActivationRule =
 	| string
 	| {
@@ -239,6 +244,11 @@ export interface Config {
 		frequentUpdates?: boolean;
 		widgets?: WidgetConfig[];
 	};
+	/**
+	 * What draws the controls. On Android `material`, or after iOS `glass` or `liquid-glass`. On iOS
+	 * `system`. `drawn` is with CSS on either, as on the website.
+	 */
+	design?: { android?: (typeof DESIGNS.android)[number]; ios?: (typeof DESIGNS.ios)[number] };
 	android?: {
 		/** The `google-services.json` of the app's Firebase project, for notifications from a server. */
 		googleServicesFile?: string;
@@ -327,6 +337,7 @@ export interface ResolvedConfig
 		backgroundPlayback: boolean;
 		recording: string | false;
 	};
+	design: Required<NonNullable<Config["design"]>>;
 	android: {
 		googleServicesFile: string | undefined;
 		playStoreUrl: string | undefined;
@@ -562,6 +573,7 @@ export async function readConfig(root: string): Promise<ResolvedConfig> {
 				multipleShareMimeTypes: shares.multipleShareMimeTypes ?? [],
 			},
 		},
+		design: designOf(config.design, file),
 		android: {
 			googleServicesFile,
 			playStoreUrl: config.android?.playStoreUrl,
@@ -594,6 +606,18 @@ const RESERVED_ICONS = [
 function recordingReason(recording: boolean | string | undefined): string | false {
 	if (typeof recording === "string") return recording;
 	return recording ? "$(PRODUCT_NAME) records sound with the microphone." : false;
+}
+
+function designOf(design: Config["design"], file: string): ResolvedConfig["design"] {
+	const chosen = { android: design?.android ?? "material", ios: design?.ios ?? "system" } as const;
+	for (const platform of ["android", "ios"] as const) {
+		const known: readonly string[] = DESIGNS[platform];
+		if (!known.includes(chosen[platform]))
+			throw new Error(
+				`design.${platform} in ${file} is "${chosen[platform]}". Choose one of ${known.join(", ")}`,
+			);
+	}
+	return chosen;
 }
 
 const MAPS = {

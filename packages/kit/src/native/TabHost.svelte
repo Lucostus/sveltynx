@@ -3,12 +3,14 @@
 	import { device } from 'sveltynx/device';
 	import { startProps } from 'sveltynx/internal/shell';
 	import { getRouter } from './router.js';
+	import { COVERS } from './GlassTabBar.svelte';
 	import Tab from './Tab.svelte';
 	import { fadeWith } from './transitions.js';
 
 	// `side` lets the bar be at the side of a wide window, where the `bar` gets `rail`. `system` is what
 	// the system's own bar takes, which is there instead of `bar` where the system places it too.
-	let { items, bar, children, side = false, system } = $props();
+	// `floats` lets the pages go on under the bar, which `--safe-bottom` keeps their ends clear of.
+	let { items, bar, children, side = false, system, floats = false } = $props();
 
 	const isPlaced = $derived(system && startProps().hasSystemTabs);
 	/** What that bar covers. */
@@ -19,6 +21,9 @@
 	const rail = $derived(
 		side && device.platform === 'android' && device.window.width >= 600 && device.window.height >= 480
 	);
+
+	/** What a bar that floats covers of the pages. */
+	const covers = $derived(floats && !rail && !device.keyboard ? device.safeArea.bottom + COVERS : 0);
 
 	const router = getRouter();
 	// svelte-ignore state_referenced_locally
@@ -60,14 +65,17 @@
 	</native-tabs>
 {:else}
 	<view class="sveltynx-tabs" class:sveltynx-tabs-side={rail}>
-		<view class="sveltynx-tab-screens">
+		<view
+			class="sveltynx-tab-screens"
+			style={covers ? `--safe-bottom: ${covers}px` : undefined}
+		>
 			{#each tabs as name (name)}
 				<view
 					class="sveltynx-tab-screen"
 					class:sveltynx-tab-hidden={router.active.value !== name}
 					desktop-inactive={router.active.value !== name ? '' : undefined}
 				>
-					<Tab {name} back={name === tabs[0] ? undefined : back}>{@render children()}</Tab>
+					<Tab {name} back={name === tabs[0] ? undefined : back} {covers}>{@render children()}</Tab>
 				</view>
 			{/each}
 		</view>
@@ -77,7 +85,11 @@
 			<view
 				id={rail ? undefined : 'sveltynx-tab-bar'}
 				flatten={false}
-				style={device.keyboard && !rail ? 'height: 0; overflow: hidden; visibility: hidden' : undefined}
+				style={device.keyboard && !rail
+					? 'height: 0; overflow: hidden; visibility: hidden'
+					: floats && !rail
+						? 'position: absolute; left: 0; right: 0; bottom: 0; z-index: 30'
+						: undefined}
 			>
 				{@render bar({ items, active: router.active.value, open, rail })}
 			</view>

@@ -1,7 +1,7 @@
 export { getDrawer } from "../drawer.js";
 
-// A browser has no platform controls and no glass of Android, so it draws the same whatever this says.
-export const controls = { native: true, style: "native", background: undefined, accent: undefined };
+// A browser has no controls of a phone, so it draws the same whatever is chosen for those.
+export const design = { current: "drawn", set() {} };
 export { default as Button } from "../drawn/Button.svelte";
 export { default as Checkbox } from "../drawn/Checkbox.svelte";
 export { default as Header } from "../drawn/Header.svelte";
